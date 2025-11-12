@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Vehículos Escolares</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        .header {
+            background-color: #004a99; /* Color universitario */
+            color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .card-header {
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        .card {
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        /* Estilo para mensajes de feedback */
+        #feedbackMessage {
+            display: none;
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container my-4">
+        <div class="header">
+            <h1>Sistema de Control de Vehículos</h1>
+            <p class="lead">Gestión de viajes, mantenimientos y reportes.</p>
+        </div>
+
+        <!-- Mensaje de Feedback (Éxito/Error) -->
+        <div id="feedbackMessage" class="alert" role="alert"></div>
+
+        <div class="row">
+            <!-- Columna de Formularios (Acciones) -->
+            <div class="col-lg-4">
+                
+                <!-- 1. Formulario Administrador: Registrar Vehículo -->
+                <div class="card">
+                    <div class="card-header">
+                        Administrador: Registrar Vehículo
+                    </div>
+                    <div class="card-body">
+                        <form id="formRegistrarVehiculo">
+                            <div class="mb-3">
+                                <label for="placas" class="form-label">Placas</label>
+                                <input type="text" class="form-control" id="placas" placeholder="ABC-123" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="modelo" class="form-label">Modelo</label>
+                                <input type="text" class="form-control" id="modelo" placeholder="Ej. Nissan Tsuru 2010" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="conductor" class="form-label">Conductor Asignado</label>
+                                <input type="text" class="form-control" id="conductor" placeholder="Nombre del conductor">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 rounded-pill">Registrar Vehículo</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 2. Formulario Usuario: Registrar Viaje -->
+                <div class="card">
+                    <div class="card-header">
+                        Usuario: Registrar Viaje
+                    </div>
+                    <div class="card-body">
+                        <form id="formRegistrarViaje">
+                            <div class="mb-3">
+                                <label for="viajeVehiculoId" class="form-label">Vehículo</label>
+                                <select class="form-select" id="viajeVehiculoId" required>
+                                    <option value="">Cargando vehículos...</option>
+                                    <!-- Opciones se cargan dinámicamente -->
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="viajeFecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="viajeFecha" required>
+                            </div>
+                             <div class="mb-3">
+                                <label for="viajeDestino" class="form-label">Destino</label>
+                                <input type="text" class="form-control" id="viajeDestino" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md">
+                                    <label for="viajeKmInicial" class="form-label">Km Inicial</label>
+                                    <input type="number" step="0.1" class="form-control" id="viajeKmInicial" required>
+                                </div>
+                                <div class="col-md">
+                                    <label for="viajeKmFinal" class="form-label">Km Final</label>
+                                    <input type="number" step="0.1" class="form-control" id="viajeKmFinal" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="viajeCombustible" class="form-label">Combustible Usado (Litros)</label>
+                                <input type="number" step="0.01" class="form-control" id="viajeCombustible">
+                            </div>
+                            <button type="submit" class="btn btn-success w-100 rounded-pill">Registrar Viaje</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- 3. Formulario Usuario: Registrar Mantenimiento -->
+                <div class="card">
+                    <div class="card-header">
+                        Usuario: Registrar Mantenimiento
+                    </div>
+                    <div class="card-body">
+                        <form id="formRegistrarMantenimiento">
+                            <div class="mb-3">
+                                <label for="mantVehiculoId" class="form-label">Vehículo</label>
+                                <select class="form-select" id="mantVehiculoId" required>
+                                    <option value="">Cargando vehículos...</option>
+                                    <!-- Opciones se cargan dinámicamente -->
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="mantFecha" class="form-label">Fecha</label>
+                                <input type="date" class="form-control" id="mantFecha" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="mantTipo" class="form-label">Tipo de Mantenimiento</label>
+                                <input type="text" class="form-control" id="mantTipo" placeholder="Ej. Cambio de aceite" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="mantCosto" class="form-label">Costo (MXN)</label>
+                                <input type="number" step="0.01" class="form-control" id="mantCosto" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="mantObservaciones" class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="mantObservaciones" rows="3"></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-warning w-100 rounded-pill">Registrar Mantenimiento</button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Columna de Datos (Visualización) -->
+            <div class="col-lg-8">
+
+                <!-- 4. Reporte General -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        Reportes Generales
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnActualizarReporte">Actualizar</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="reporteContenido">Cargando reporte...</div>
+                    </div>
+                </div>
+
+                <!-- 5. Lista de Vehículos -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        Flotilla de Vehículos
+                        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="btnActualizarVehiculos">Actualizar</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Placas</th>
+                                        <th>Modelo</th>
+                                        <th>Conductor</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listaVehiculos">
+                                    <tr><td colspan="5">Cargando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Historial de Viajes (por vehículo) -->
+                <div class="card">
+                    <div class="card-header">
+                        Historial de Viajes (Seleccione un vehículo)
+                    </div>
+                    <div class="card-body">
+                        <h5 id="historialViajesTitulo"></h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Destino</th>
+                                        <th>Km Recorridos</th>
+                                        <th>Combustible (L)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listaViajes">
+                                    <tr><td colspan="4">Seleccione un vehículo de la lista de arriba para ver sus viajes.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JavaScript de la Aplicación -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Selectores de Elementos
+            const formRegistrarVehiculo = document.getElementById('formRegistrarVehiculo');
+            const formRegistrarViaje = document.getElementById('formRegistrarViaje');
+            const formRegistrarMantenimiento = document.getElementById('formRegistrarMantenimiento');
+            
+            const selectViajeVehiculo = document.getElementById('viajeVehiculoId');
+            const selectMantVehiculo = document.getElementById('mantVehiculoId');
+            
+            const listaVehiculosBody = document.getElementById('listaVehiculos');
+            const listaViajesBody = document.getElementById('listaViajes');
+            const historialViajesTitulo = document.getElementById('historialViajesTitulo');
+            
+            const reporteContenido = document.getElementById('reporteContenido');
+            
+            const btnActualizarReporte = document.getElementById('btnActualizarReporte');
+            const btnActualizarVehiculos = document.getElementById('btnActualizarVehiculos');
+
+            const feedbackMessage = document.getElementById('feedbackMessage');
+
+            const API_BASE_URL = '/api';
+
+            // --- Funciones de Utilidad ---
+
+            /** Muestra un mensaje de feedback (éxito o error) */
+            function mostrarFeedback(mensaje, tipo = 'success') {
+                feedbackMessage.textContent = mensaje;
+                feedbackMessage.className = `alert alert-${tipo}`;
+                feedbackMessage.style.display = 'block';
+                // Ocultar después de 5 segundos
+                setTimeout(() => {
+                    feedbackMessage.style.display = 'none';
+                }, 5000);
+            }
+
+            /** Limpia y recarga la lista de vehículos y los selectores */
+            async function cargarVehiculos() {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/vehiculos`);
+                    if (!response.ok) throw new Error('Error al cargar vehículos');
+                    const vehiculos = await response.json();
+
+                    // Limpiar vistas
+                    listaVehiculosBody.innerHTML = '';
+                    selectViajeVehiculo.innerHTML = '<option value="">Seleccione un vehículo</option>';
+                    selectMantVehiculo.innerHTML = '<option value="">Seleccione un vehículo</option>';
+
+                    if (vehiculos.length === 0) {
+                        listaVehiculosBody.innerHTML = '<tr><td colspan="5">No hay vehículos registrados.</td></tr>';
+                        return;
+                    }
+
+                    // Llenar tabla y selectores
+                    vehiculos.forEach(v => {
+                        // Llenar tabla
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${v.id}</td>
+                            <td>${v.placas}</td>
+                            <td>${v.modelo}</td>
+                            <td>${v.conductor_asignado || 'N/A'}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info rounded-pill" onclick="window.app.verViajes(${v.id}, '${v.placas}')">Ver Viajes</button>
+                            </td>
+                        `;
+                        listaVehiculosBody.appendChild(row);
+
+                        // Llenar selectores
+                        const option = document.createElement('option');
+                        option.value = v.id;
+                        option.textContent = `${v.placas} (${v.modelo})`;
+                        selectViajeVehiculo.appendChild(option.cloneNode(true));
+                        selectMantVehiculo.appendChild(option);
+                    });
+
+                } catch (error) {
+                    mostrarFeedback(error.message, 'danger');
+                }
+            }
+
+            /** Carga el reporte general */
+            async function cargarReporte() {
+                try {
+                    reporteContenido.innerHTML = 'Cargando...';
+                    const response = await fetch(`${API_BASE_URL}/reportes`);
+                    if (!response.ok) throw new Error('Error al cargar el reporte');
+                    const reporte = await response.json();
+
+                    reporteContenido.innerHTML = `
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Total de Vehículos:
+                                <span class="badge bg-primary rounded-pill">${reporte.total_vehiculos}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Viajes Registrados:
+                                <span class="badge bg-success rounded-pill">${reporte.total_viajes_registrados}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Mantenimientos Registrados:
+                                <span class="badge bg-warning rounded-pill">${reporte.total_mantenimientos_registrados}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Costo Total Mantenimiento:
+                                <span class="badge bg-danger rounded-pill">$${reporte.costo_total_mantenimiento.toFixed(2)}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Kilometraje Total Recorrido:
+                                <span class="badge bg-info rounded-pill">${reporte.total_km_recorridos.toFixed(2)} km</span>
+                            </li>
+                        </ul>
+                    `;
+                } catch (error) {
+                    mostrarFeedback(error.message, 'danger');
+                    reporteContenido.innerHTML = 'Error al cargar reporte.';
+                }
+            }
+
+            /** Carga los viajes de un vehículo específico */
+            async function verViajes(vehiculoId, placas) {
+                historialViajesTitulo.textContent = `Placas: ${placas}`;
+                listaViajesBody.innerHTML = '<tr><td colspan="4">Cargando viajes...</td></tr>';
+                
+                try {
+                    const response = await fetch(`${API_BASE_URL}/viajes/${vehiculoId}`);
+                    if (!response.ok) throw new Error('Error al cargar viajes');
+                    const viajes = await response.json();
+
+                    if (viajes.length === 0) {
+                        listaViajesBody.innerHTML = '<tr><td colspan="4">Este vehículo no tiene viajes registrados.</td></tr>';
+                        return;
+                    }
+
+                    listaViajesBody.innerHTML = '';
+                    viajes.forEach(v => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${v.fecha}</td>
+                            <td>${v.destino}</td>
+                            <td>${v.km_recorridos.toFixed(2)} km</td>
+                            <td>${v.combustible_usado || 'N/A'} L</td>
+                        `;
+                        listaViajesBody.appendChild(row);
+                    });
+                } catch (error) {
+                    mostrarFeedback(error.message, 'danger');
+                    listaViajesBody.innerHTML = '<tr><td colspan="4">Error al cargar viajes.</td></tr>';
+                }
+            }
+            
+            // Exponer verViajes globalmente para el botón onclick
+            window.app = { verViajes };
+
+            // --- Manejadores de Eventos (Formularios) ---
+
+            // 1. Registrar Vehículo
+            formRegistrarVehiculo.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    placas: document.getElementById('placas').value,
+                    modelo: document.getElementById('modelo').value,
+                    conductor_asignado: document.getElementById('conductor').value
+                };
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/vehiculos`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || 'Error al registrar vehículo');
+                    
+                    mostrarFeedback('Vehículo registrado con éxito.', 'success');
+                    formRegistrarVehiculo.reset();
+                    cargarVehiculos(); // Recargar lista
+                    cargarReporte(); // Actualizar reporte
+                } catch (error) {
+                    mostrarFeedback(error.message, 'danger');
+                }
+            });
+
+            // 2. Registrar Viaje
+            formRegistrarViaje.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    vehiculo_id: document.getElementById('viajeVehiculoId').value,
+                    fecha: document.getElementById('viajeFecha').value,
+                    destino: document.getElementById('viajeDestino').value,
+                    km_inicial: document.getElementById('viajeKmInicial').value,
+                    km_final: document.getElementById('viajeKmFinal').value,
+                    combustible_usado: document.getElementById('viajeCombustible').value || null
+                };
+
+                if (parseFloat(data.km_final) <= parseFloat(data.km_inicial)) {
+                    mostrarFeedback('El Km Final debe ser mayor al Km Inicial.', 'warning');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/viajes`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || 'Error al registrar viaje');
+                    
+                    mostrarFeedback('Viaje registrado con éxito.', 'success');
+                    formRegistrarViaje.reset();
+                    cargarReporte(); // Actualizar reporte
+                    // Opcional: limpiar historial de viajes si se estaba viendo
+                    listaViajesBody.innerHTML = '<tr><td colspan="4">Seleccione un vehículo de la lista de arriba para ver sus viajes.</td></tr>';
+                    historialViajesTitulo.textContent = '';
+                } catch (error) {
+                    mostrarFeedback(error.message, 'danger');
+                }
+            });
+
+            // 3. Registrar Mantenimiento
+            formRegistrarMantenimiento.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const data = {
+                    vehiculo_id: document.getElementById('mantVehiculoId').value,
+                    fecha: document.getElementById('mantFecha').value,
+                    tipo: document.getElementById('mantTipo').value,
+                    costo: document.getElementById('mantCosto').value,
+                    observaciones: document.getElementById('mantObservaciones').value
+                };
+                
+                try {
+                    const response = await fetch(`${API_BASE_URL}/mantenimientos`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    const result = await response.json();
+                    if (!response.ok) throw new Error(result.error || 'Error al registrar mantenimiento');
+                    
+                    mostrarFeedback('Mantenimiento registrado con éxito.', 'success');
+                    formRegistrarMantenimiento.reset();
+                    cargarReporte(); // Actualizar reporte
+                } catch (error) {
+                    mostrarFeedback(error.message, 'danger');
+                }
+            });
+
+            // --- Manejadores de Eventos (Botones) ---
+            btnActualizarVehiculos.addEventListener('click', cargarVehiculos);
+            btnActualizarReporte.addEventListener('click', cargarReporte);
+
+            // --- Carga Inicial ---
+            cargarVehiculos();
+            cargarReporte();
+        });
+    </script>
+</body>
+</html>
